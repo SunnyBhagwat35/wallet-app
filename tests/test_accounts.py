@@ -4,7 +4,7 @@ from app import app
 
 
 def test_create_and_read_account(tmp_path, monkeypatch):
-    monkeypatch.setenv("WALLET_DB_PATH", str(tmp_path / "wallet.sqlite3"))
+    monkeypatch.setenv("WALLET_DB", str(tmp_path / "wallet.db"))
 
     with TestClient(app) as client:
         created = client.post("/accounts")

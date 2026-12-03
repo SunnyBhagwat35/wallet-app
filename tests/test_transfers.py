@@ -16,7 +16,7 @@ def balance(client, account_id):
 
 
 def test_transfer_succeeds_and_updates_both_balances(tmp_path, monkeypatch):
-    monkeypatch.setenv("WALLET_DB_PATH", str(tmp_path / "wallet.sqlite3"))
+    monkeypatch.setenv("WALLET_DB", str(tmp_path / "wallet.db"))
 
     with TestClient(app) as client:
         source = create_account(client)
@@ -38,7 +38,7 @@ def test_transfer_succeeds_and_updates_both_balances(tmp_path, monkeypatch):
 
 
 def test_transfer_with_insufficient_funds_changes_neither_balance(tmp_path, monkeypatch):
-    monkeypatch.setenv("WALLET_DB_PATH", str(tmp_path / "wallet.sqlite3"))
+    monkeypatch.setenv("WALLET_DB", str(tmp_path / "wallet.db"))
 
     with TestClient(app) as client:
         source = create_account(client)
