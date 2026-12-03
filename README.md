@@ -14,6 +14,8 @@ The API listens at `http://127.0.0.1:8000`. Run the tests with:
 make test
 ```
 
+Also attached postman file attached at postman/
+
 The database path comes from `WALLET_DB`; it defaults to `wallet.db` in the current directory. The schema is initialized when the application starts.
 
 ## Endpoints
@@ -44,6 +46,7 @@ The tests do not cover every validation and unknown-account case, same-account r
 ## What I'd change
 
 I would add idempotency keys to transfers so a client retry after a timeout cannot apply the same transfer twice.
+Also i would add a max amount cap on transfers just like banks do on different type of payments
 
 ## Working with Codex
 
