@@ -51,6 +51,6 @@ def test_concurrent_transfers_preserve_total_and_match_ledger(tmp_path, monkeypa
 
     with sqlite3.connect(database_path) as connection:
         transfer_count = connection.execute(
-            "SELECT COUNT(*) FROM transactions"
+            "SELECT COUNT(*) FROM transactions WHERE type = 'transfer'"
         ).fetchone()[0]
     assert transfer_count == successful_transfers

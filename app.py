@@ -91,8 +91,19 @@ def deposit(account_id: int, request: AmountRequest) -> dict[str, int]:
         account = connection.execute(
             "SELECT id, balance FROM accounts WHERE id = ?", (account_id,)
         ).fetchone()
+        transaction = connection.execute(
+            "INSERT INTO transactions "
+            "(type, source_account_id, destination_account_id, amount) "
+            "VALUES ('deposit', NULL, ?, ?)",
+            (account_id, request.amount),
+        )
+        transaction_id = transaction.lastrowid
         connection.commit()
-    return {"id": account["id"], "balance": account["balance"]}
+    return {
+        "id": account["id"],
+        "balance": account["balance"],
+        "transaction_id": transaction_id,
+    }
 
 
 @app.post("/transfers")
@@ -104,6 +115,13 @@ def transfer(request: TransferRequest) -> dict[str, int | str]:
 
     with closing(connect()) as connection:
         connection.execute("BEGIN IMMEDIATE")
+        destination_exists = connection.execute(
+            "SELECT 1 FROM accounts WHERE id = ?", (destination_id,)
+        ).fetchone()
+        if destination_exists is None:
+            connection.rollback()
+            raise AccountNotFoundError()
+
         debit = connection.execute(
             "UPDATE accounts SET balance = balance - ? WHERE id = ? AND balance >= ?",
             (request.amount, source_id, request.amount),
@@ -125,10 +143,16 @@ def transfer(request: TransferRequest) -> dict[str, int | str]:
             connection.rollback()
             raise AccountNotFoundError()
 
-        connection.execute(
-            "INSERT INTO transactions (source_account_id, destination_account_id, amount) "
-            "VALUES (?, ?, ?)",
+        transaction = connection.execute(
+            "INSERT INTO transactions "
+            "(type, source_account_id, destination_account_id, amount) "
+            "VALUES ('transfer', ?, ?, ?)",
             (source_id, destination_id, request.amount),
         )
+        transaction_id = transaction.lastrowid
         connection.commit()
-    return {"status": "completed", "amount": request.amount}
+    return {
+        "status": "completed",
+        "amount": request.amount,
+        "transaction_id": transaction_id,
+    }

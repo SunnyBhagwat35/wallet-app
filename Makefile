@@ -1,6 +1,5 @@
 VENV := .venv
-# PYTHON := $(VENV)/bin/python
-# PIP := $(VENV)/bin/pip
+PIP := $(VENV)/bin/pip
 
 .PHONY: run test
 
